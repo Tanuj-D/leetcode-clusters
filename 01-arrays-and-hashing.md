@@ -3,6 +3,7 @@
 ## Triggers (read these first)
 
 - "Have I seen this value before?" (duplicate, seen before, appears twice) → **hash set of seen values**
+- "Same letters/items in the same amounts?" (anagram, permutation, rearrange) → **dict that counts**: +1 for one input, -1 for the other
 
 ---
 
@@ -39,3 +40,34 @@ class Solution:
 ```
 
 **What I learned:** check first, then add. The set only ever holds numbers from earlier positions. Trading O(n) memory for O(n) time instead of O(n²) is the core move of this cluster.
+
+---
+
+## 242. Valid Anagram · Easy
+
+[Problem](https://leetcode.com/problems/valid-anagram/) · Solved 2026-12-14 · Hint level 3
+
+**Pattern:** dict of counts. A set only remembers *whether* I've seen something; a dict remembers *how many times*.
+**Trigger:** "Same letters in the same amounts?" → count with a dict: +1 for each letter of `s`, -1 for each letter of `t`. A count below 0 means `t` has more of that letter.
+
+### Counting dict: O(n) time, O(1) space (at most 26 letters)
+
+```python
+class Solution:
+    def isAnagram(self, s: str, t: str) -> bool:
+        if len(s) != len(t):
+            return False
+
+        counts = {}
+        for letter in s:
+            counts[letter] = counts.get(letter, 0) + 1
+
+        for letter in t:
+            counts[letter] = counts.get(letter, 0) - 1
+            if counts[letter] < 0:
+                return False
+
+        return True
+```
+
+**What I learned:** my first try used a set, which failed on `"aab"` vs `"abb"` because a set forgets counts. Check the lengths first; then, with equal lengths, any mismatch shows up as some count going negative.
