@@ -4,6 +4,7 @@
 
 - "Have I seen this value before?" (duplicate, seen before, appears twice) → **hash set of seen values**
 - "Same letters/items in the same amounts?" (anagram, permutation, rearrange) → **dict that counts**: +1 for one input, -1 for the other
+- "Find two items that add up to a target" (pair sum, complement) → **dict of value → index**: look up `target - x` before storing `x`
 
 ---
 
@@ -71,3 +72,27 @@ class Solution:
 ```
 
 **What I learned:** my first try used a set, which failed on `"aab"` vs `"abb"` because a set forgets counts. Check the lengths first; then, with equal lengths, any mismatch shows up as some count going negative.
+
+---
+
+## 1. Two Sum · Easy
+
+[Problem](https://leetcode.com/problems/two-sum/) · Solved 2026-12-15 · Hint level 3
+
+**Pattern:** dict of value → index. In 242 the dict stored counts; here it stores *where* I saw each value, because the answer is positions.
+**Trigger:** "Find two items that add up to a target" → for each number, the partner I need is `target - number`. Look it up in the dict before storing the current number.
+
+### One-pass dict: O(n) time, O(n) space
+
+```python
+class Solution:
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        seen = {}
+        for i in range(len(nums)):
+            need = target - nums[i]
+            if need in seen:
+                return [seen[need], i]
+            seen[nums[i]] = i
+```
+
+**What I learned:** my first try only checked neighbors (`i` and `i+1`). The pair can be anywhere. Checking before storing means a number never pairs with itself, and when I reach the second half of a pair, the first half is already in the dict. Brute force (two loops, like 217) would be O(n²).
