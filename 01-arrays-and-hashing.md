@@ -6,6 +6,7 @@
 - "Same letters/items in the same amounts?" (anagram, permutation, rearrange) → **dict that counts**: +1 for one input, -1 for the other
 - "Find two items that add up to a target" (pair sum, complement) → **dict of value → index**: look up `target - x` before storing `x`
 - "Group items that are the same in some way" (group anagrams, equivalent) → **canonical key + dict of key → list** (key = sorted letters)
+- "Most frequent / top k" (frequency, top k, most common) → **dict that counts, then sort the keys by count** (biggest first, take `[:k]`)
 
 ---
 
@@ -122,3 +123,27 @@ class Solution:
 ```
 
 **What I learned:** `sorted()` on a string returns a list, and lists can't be dict keys, so join it back into a string. `n` words times `k log k` to sort each one. I had the idea (sorted words as keys) before coding; the Python details were the sticking point.
+
+---
+
+## 347. Top K Frequent Elements · Medium
+
+[Problem](https://leetcode.com/problems/top-k-frequent-elements/) · Solved 2026-12-17 · Hint level 1
+
+**Pattern:** dict that counts, then sort keys by their count.
+**Trigger:** "Most frequent / top k" → count each item in a dict, sort the keys by count (biggest first), return the first k.
+
+### Count + sort: O(n log n) time, O(n) space
+
+```python
+class Solution:
+    def topKFrequent(self, nums: list[int], k: int) -> list[int]:
+        count = {}
+        for num in nums:
+            count[num] = count.get(num, 0) + 1
+
+        my_list = sorted(count, key=lambda num: count[num], reverse=True)
+        return my_list[:k]
+```
+
+**What I learned:** `sorted()` on a dict sorts its keys, and `key=` decides what to sort by (here, each key's count). It returns a new list, so save or return it. `reverse=True` puts the biggest first, and `[:k]` keeps the first k. Counting is O(n); the sort is the slow part. Follow-up to try on review: beat O(n log n) by using counts as list positions (bucket sort), since no count can be bigger than n.
