@@ -5,6 +5,7 @@
 - "Have I seen this value before?" (duplicate, seen before, appears twice) → **hash set of seen values**
 - "Same letters/items in the same amounts?" (anagram, permutation, rearrange) → **dict that counts**: +1 for one input, -1 for the other
 - "Find two items that add up to a target" (pair sum, complement) → **dict of value → index**: look up `target - x` before storing `x`
+- "Group items that are the same in some way" (group anagrams, equivalent) → **canonical key + dict of key → list** (key = sorted letters)
 
 ---
 
@@ -96,3 +97,28 @@ class Solution:
 ```
 
 **What I learned:** my first try only checked neighbors (`i` and `i+1`). The pair can be anywhere. Checking before storing means a number never pairs with itself, and when I reach the second half of a pair, the first half is already in the dict. Brute force (two loops, like 217) would be O(n²).
+
+---
+
+## 49. Group Anagrams · Medium
+
+[Problem](https://leetcode.com/problems/group-anagrams/) · Solved 2026-12-16 · Hint level 3 · first Medium
+
+**Pattern:** dict of canonical key → list. Anagrams become identical once their letters are sorted, so the sorted string is a shared label.
+**Trigger:** "Group items that are the same in some way" → turn each item into a canonical form and collect items under it in a dict.
+
+### Sorted-key dict: O(n · k log k) time, O(n · k) space
+
+```python
+class Solution:
+    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
+        groups = {}
+        for word in strs:
+            label = "".join(sorted(word))     # "tea" -> "aet"
+            if label not in groups:
+                groups[label] = []
+            groups[label].append(word)
+        return list(groups.values())
+```
+
+**What I learned:** `sorted()` on a string returns a list, and lists can't be dict keys, so join it back into a string. `n` words times `k log k` to sort each one. I had the idea (sorted words as keys) before coding; the Python details were the sticking point.
